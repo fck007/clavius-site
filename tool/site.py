@@ -1,6 +1,6 @@
 import re,json,shutil,pathlib,base64,urllib.parse,html as H
 ROOT=pathlib.Path(__file__).resolve().parent; OUT=ROOT.parent/'out'
-DOM='https://clavius.dpdns.org'; MAIL='contato@clavius.dpdns.org'; DATE='2026-12-22'
+DOM='https://clavius.tec.br'; MAIL='contato@clavius.tec.br'; DATE='2026-12-22'
 src=(ROOT/'base.html').read_text(encoding='utf-8')
 css=''.join(re.findall(r'<style>(.*?)</style>',src,re.S))
 js=re.findall(r'<script>(.*?)</script>',src,re.S); field,router,pv=js
@@ -99,7 +99,7 @@ $('a-copy').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 write('assets/site.css',css+'\n.foot-meta a{color:inherit}\n')
 write('assets/home.js',field)
 write('assets/app.js',menu+pv+'\n'+contact)
-write('CNAME','clavius.dpdns.org\n'); write('.nojekyll','')
+write('CNAME','clavius.tec.br\n'); write('.nojekyll','')
 write('robots.txt',f'User-agent: *\nAllow: /\n\nSitemap: {DOM}/sitemap.xml\n')
 urls=['/']+[f'/{META[k][0]}/' for k in arts]
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{DOM}{u}</loc><lastmod>{DATE}</lastmod></url>\n' for u in urls)+'</urlset>\n')
