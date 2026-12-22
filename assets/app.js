@@ -87,7 +87,7 @@ stages.forEach(fit);ask();
 
 
 (()=>{
-const EMAIL="contato@clavius.dpdns.org";
+const EMAIL="contato@clavius.tec.br";
 const dlg=document.getElementById('ask'),$=id=>document.getElementById(id),pg=document.querySelector('.pv');
 if(!dlg)return;
 const text=()=>[$('a-msg').value,'',$('a-nome').value,$('a-emp').value].join('\n').trim();

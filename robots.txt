@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://clavius.dpdns.org/sitemap.xml
+Sitemap: https://clavius.tec.br/sitemap.xml
