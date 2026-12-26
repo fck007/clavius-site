@@ -123,7 +123,6 @@ if(compiled.scope!=='LAB_ONLY'||compiled.publicationAuthorized!==false)throw Err
 (() => {
   'use strict';
   const doc = document.documentElement;
-  doc.classList.add('js');
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -140,7 +139,19 @@ if(compiled.scope!=='LAB_ONLY'||compiled.publicationAuthorized!==false)throw Err
     btn.querySelector('.menu-label').textContent = open ? 'Fechar' : 'Menu';
   };
   btn.addEventListener('click', () => setMenu(btn.getAttribute('aria-expanded') !== 'true'));
-  nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  nav.addEventListener('click', e => {
+    const link = e.target.closest('a');
+    if (!link) return;
+    if (mobileMQ.matches && nav.classList.contains('open')) {
+      const destination = $(link.getAttribute('href'));
+      const heading = destination?.querySelector('h1,h2');
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        requestAnimationFrame(() => heading.focus({preventScroll:true}));
+      }
+    }
+    setMenu(false);
+  });
   addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); btn.focus(); } });
   mobileMQ.addEventListener('change', () => setMenu(false));
 
@@ -150,7 +161,10 @@ if(compiled.scope!=='LAB_ONLY'||compiled.publicationAuthorized!==false)throw Err
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { rootMargin: '0px 0px -18% 0px' });
-  chapters.forEach(c => c !== hero && io.observe(c));
+  chapters.forEach(c => {
+    if (c !== hero) io.observe(c);
+    c.addEventListener('focusin', () => c.classList.add('in'));
+  });
 
   /* Seção atual no menu */
   const navLinks = $$('.nav a');
@@ -164,7 +178,7 @@ if(compiled.scope!=='LAB_ONLY'||compiled.publicationAuthorized!==false)throw Err
   /* ---------- Campo ---------- */
   const cvs = $('#field');
   const ctx = cvs.getContext && cvs.getContext('2d', { alpha: true });
-  if (!ctx) { hero.classList.add('in'); return; }
+  if (!ctx) { io.disconnect(); return; }
 
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -240,7 +254,7 @@ if(compiled.scope!=='LAB_ONLY'||compiled.publicationAuthorized!==false)throw Err
 
   let pS = 0, pT = 0, rot = .5, rotT = .5, intro = reduce.matches ? 1 : 0, introStart = 0;
   const hl = new Float32Array(8), hlT = new Float32Array(8);
-  let running = false, last = 0, visible = true;
+  let running = false, raf = null, last = 0, visible = true, contextAvailable = true;
 
   const frameMs = [];
   let totalDraws = 0;
@@ -248,20 +262,36 @@ if(compiled.scope!=='LAB_ONLY'||compiled.publicationAuthorized!==false)throw Err
   const bx = new Float32Array(4000), by = new Float32Array(4000), bz = new Uint8Array(4000), bs = new Float32Array(4000), bh = new Uint8Array(4000);
 
   function frame(now) {
+    raf = null;
+    if (!canDraw()) { running = false; return; }
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
     let moving = false;
-    if (intro < 1) { if (!introStart) introStart = now; intro = clamp((now - introStart) / 2200); moving = true; }
+    if (reduce.matches) intro = 1;
+    if (intro < 1) { if (!introStart) introStart = now; intro = clamp((now - introStart) / 2200); moving = intro < 1; }
     if (reduce.matches) { pS = Math.round(pT); rot = rotT; }
     else {
       const k = 1 - Math.exp(-dt * 4.2);
       pS += (pT - pS) * k; rot += (rotT - rot) * (1 - Math.exp(-dt * 6));
       if (Math.abs(pT - pS) > .0015 || Math.abs(rotT - rot) > .0015) moving = true; else { pS = pT; rot = rotT; }
     }
-    for (let i = 0; i < 8; i++) { hl[i] += (hlT[i] - hl[i]) * (1 - Math.exp(-dt * 9)); if (Math.abs(hlT[i] - hl[i]) > .002) moving = true; else hl[i] = hlT[i]; }
+    if (reduce.matches) hl.set(hlT);
+    else for (let i = 0; i < 8; i++) { hl[i] += (hlT[i] - hl[i]) * (1 - Math.exp(-dt * 9)); if (Math.abs(hlT[i] - hl[i]) > .002) moving = true; else hl[i] = hlT[i]; }
     draw();
-    if (moving && visible) requestAnimationFrame(frame); else running = false;
+    if (moving && canDraw()) raf = requestAnimationFrame(frame); else running = false;
   }
-  function kick() { if (!running && visible) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+  function canDraw() { return visible && contextAvailable && !document.hidden && !ctx.isContextLost?.(); }
+  function suspend() {
+    if (raf !== null) cancelAnimationFrame(raf);
+    raf = null;
+    running = false;
+  }
+  function kick() {
+    if (!running && canDraw()) {
+      running = true;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  }
 
   function draw() {
     const started=performance.now();
@@ -336,16 +366,22 @@ if(compiled.scope!=='LAB_ONLY'||compiled.publicationAuthorized!==false)throw Err
       rotT = .5 + scrollY / Math.max(1, innerHeight) * .22;
       const away = solid.getBoundingClientRect().top < innerHeight * .35;
       cvs.classList.toggle('away', away);
-      visible = solid.getBoundingClientRect().top > 0;
-      kick();
+      visible = !away;
+      if (canDraw()) kick(); else suspend();
     });
   }
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', () => { resize(); onScroll(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
-  reduce.addEventListener('change', kick);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); else onScroll(); });
+  reduce.addEventListener('change', () => { if (reduce.matches) intro = 1; kick(); });
+  addEventListener('pagehide', suspend);
+  addEventListener('pageshow', onScroll);
+  cvs.addEventListener('contextlost', () => { contextAvailable = false; suspend(); setMenu(false); doc.classList.remove('js'); cvs.classList.remove('on'); });
+  cvs.addEventListener('contextrestored', () => { contextAvailable = true; resize(); doc.classList.add('js'); cvs.classList.add('on'); onScroll(); });
 
   resize();
+  // Enhance only after geometry, observer, canvas and event wiring have succeeded.
+  doc.classList.add('js');
   pT = pS = target(); rotT = rot = .5 + scrollY / Math.max(1, innerHeight) * .22;
   onScroll();
   requestAnimationFrame(() => { cvs.classList.add('on'); hero.classList.add('in'); });
@@ -353,5 +389,4 @@ if(compiled.scope!=='LAB_ONLY'||compiled.publicationAuthorized!==false)throw Err
   /* Gancho de inspeção para QA local; não altera comportamento. */
   window.claviusField = { info: () => ({ points: N, state: pS, running, reduced: reduce.matches, scope: compiled.scope, geometrySource: 'growth-experience-core', physicalDispatchAuthorized: false, publicationAuthorized: false,drawCount:totalDraws,jsDrawP95Ms:frameMs.length?[...frameMs].sort((a,b)=>a-b)[Math.ceil(frameMs.length*.95)-1]:null }) };
 })();
-  231
 })();

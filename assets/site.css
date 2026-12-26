@@ -154,6 +154,11 @@ a{color:inherit}
 .js .in .display .ln>span{transform:none}
 .js .ch.in .lead,.js .ch.in .btn,.js .ch.in .pillars,.js .ch.in .eco,.js .ch.in .links{opacity:1;transform:none}
 .js .ch-hero.in .btn{transition-delay:.42s}
+/* Keyboard navigation must never focus a control concealed by the reveal. */
+.js .ch:focus-within .display .ln>span,
+.js .ch:focus-within .lead,.js .ch:focus-within .btn,
+.js .ch:focus-within .pillars,.js .ch:focus-within .eco,
+.js .ch:focus-within .links{opacity:1;transform:none;transition:none}
 
 /* Empresa e dados: folha sólida que encobre o campo */
 .solid{position:relative;z-index:2;background:var(--white);border-top:1px solid var(--border);padding:clamp(80px,11vw,152px) var(--pad)}
@@ -227,7 +232,7 @@ a{color:inherit}
 /* Sem JS: navegação visível e estática, nada encoberto */
 html:not(.js) .top{position:static;height:auto;flex-wrap:wrap;padding-block:12px}
 html:not(.js) .menu-btn{display:none}
-html:not(.js) .nav{position:static;clip-path:none;visibility:visible;flex-direction:row;flex-wrap:wrap;gap:0 20px;padding:0;background:none;box-shadow:none}
+html:not(.js) .nav{position:static;clip-path:none;visibility:visible;flex-direction:row;flex-wrap:wrap;gap:0 20px;padding:0;background:none;box-shadow:none;transition:none!important}
 html:not(.js) .nav a{font:500 15px var(--ui);min-height:44px;border:0}
 
 @media (max-width:360px){
@@ -356,7 +361,10 @@ html:not(.js) .nav a{font:500 15px var(--ui);min-height:44px;border:0}
 .pv-end h2{margin-bottom:12px}.pv-end p{color:var(--muted);max-width:60ch;margin:0}
 .pv-next{display:block;margin-top:56px;font-family:var(--serif);font-weight:400;font-size:clamp(30px,4vw,48px);text-decoration:none;border-bottom:1px solid var(--border);padding-bottom:16px}
 .pv-next small{display:block;font:600 14px var(--ui);color:var(--muted);margin-bottom:6px}.pv-next:hover{color:var(--verdigris)}
-.rv{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}.rv.in{opacity:1;transform:none}
+.rv{opacity:1;transform:none}
+html.pv-reveal-ready .rv{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+html.pv-reveal-ready .rv.in,html.pv-reveal-ready .rv:focus-within{opacity:1;transform:none}
+html.pv-reveal-ready .rv:focus-within{transition:none}
 /* celular: a cena ganha composição própria */
 .stage.m .win{width:390px;height:700px;grid-template-columns:1fr;grid-template-rows:auto 1fr}
 .stage.m .side{padding:14px 18px;border-right:0;border-bottom:1px solid var(--border);flex-direction:row;justify-content:space-between;align-items:center}
@@ -382,7 +390,7 @@ html:not(.js) .nav a{font:500 15px var(--ui);min-height:44px;border:0}
 @media(prefers-reduced-motion:reduce){
 .pv-hero>*{animation:none}.view .a{opacity:1!important;animation:none!important}.view .type{clip-path:none!important;animation:none!important}
 .view .bars i::before,.view .funnel i::before{transform:none!important;animation:none!important}.quote mark{background-size:100% 100%!important}
-.rv{opacity:1;transform:none;transition:none}.cursor,.stage-foot button{display:none}.scaler{transform:none}.tabs button[aria-selected="true"] i{animation:none;transform:none}.view .card.mv{animation:none!important}}
+html.pv-reveal-ready .rv,.rv{opacity:1;transform:none;transition:none}.cursor,.stage-foot button{display:none}.scaler{transform:none}.tabs button[aria-selected="true"] i{animation:none;transform:none}.view .card.mv{animation:none!important}}
 
 .eco li>a.app .expand{margin-left:4px}
 .eco a.app:hover .name{color:var(--verdigris)}
