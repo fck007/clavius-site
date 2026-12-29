@@ -376,8 +376,8 @@ if(compiled.scope!=='LAB_ONLY'||compiled.publicationAuthorized!==false)throw Err
   reduce.addEventListener('change', () => { if (reduce.matches) intro = 1; kick(); });
   addEventListener('pagehide', suspend);
   addEventListener('pageshow', onScroll);
-  cvs.addEventListener('contextlost', () => { contextAvailable = false; suspend(); setMenu(false); doc.classList.remove('js'); cvs.classList.remove('on'); });
-  cvs.addEventListener('contextrestored', () => { contextAvailable = true; resize(); doc.classList.add('js'); cvs.classList.add('on'); onScroll(); });
+  cvs.addEventListener('contextlost', () => { contextAvailable = false; suspend(); cvs.classList.remove('on'); });
+  cvs.addEventListener('contextrestored', () => { contextAvailable = true; resize(); cvs.classList.add('on'); onScroll(); });
 
   resize();
   // Enhance only after geometry, observer, canvas and event wiring have succeeded.

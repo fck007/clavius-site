@@ -2,6 +2,7 @@
 const top=document.getElementById('top'),btn=document.querySelector('.menu-btn'),nav=document.getElementById('nav');
 const set=o=>{btn.setAttribute('aria-expanded',String(o));nav.classList.toggle('open',o);top.classList.toggle('menu',o);btn.querySelector('.menu-label').textContent=o?'Fechar':'Menu';};
 btn.addEventListener('click',()=>set(btn.getAttribute('aria-expanded')!=='true'));
+nav.addEventListener('click',e=>{if(e.target.closest('a'))set(false);});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){set(false);btn.focus();}});
 matchMedia('(max-width: 900px)').addEventListener('change',()=>set(false));
 const s=()=>top.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',s,{passive:true});s();
