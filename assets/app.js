@@ -2,10 +2,13 @@
 const top=document.getElementById('top'),btn=document.querySelector('.menu-btn'),nav=document.getElementById('nav');
 const set=o=>{btn.setAttribute('aria-expanded',String(o));nav.classList.toggle('open',o);top.classList.toggle('menu',o);btn.querySelector('.menu-label').textContent=o?'Fechar':'Menu';};
 btn.addEventListener('click',()=>set(btn.getAttribute('aria-expanded')!=='true'));
+nav.addEventListener('click',e=>{if(e.target.closest('a'))set(false);});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){set(false);btn.focus();}});
 matchMedia('(max-width: 900px)').addEventListener('change',()=>set(false));
 const s=()=>top.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',s,{passive:true});s();
 const y=document.getElementById('ano');if(y)y.textContent=new Date().getFullYear();
+// Menu is enhanced only after handlers are registered; without JS navigation remains visible.
+document.documentElement.classList.add('js');
 })();
 
 (()=>{
@@ -71,7 +74,8 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{
 }),{threshold:.3});
 const rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target);}}),{threshold:.2});
 stages.forEach(s=>io.observe(s.el.querySelector('.deck')));
-document.querySelectorAll('.rv').forEach(e=>rv.observe(e));
+document.querySelectorAll('.rv').forEach(e=>{rv.observe(e);e.addEventListener('focusin',()=>e.classList.add('in'));});
+document.documentElement.classList.add('pv-reveal-ready');
 let raf=0;
 function scroll(){raf=0;stages.forEach(st=>{const r=st.el.getBoundingClientRect();if(!r.height||r.top>innerHeight||r.bottom<0)return;
   const d=st.el.querySelector('.deck').getBoundingClientRect();
